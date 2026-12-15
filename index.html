@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROHIT — Rohit Chawhan | Python &amp; AI/ML Developer</title>
+
+  <!-- Modern Futuristic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --accent: #38bdf8;
+      --accent-rgb: 56, 189, 248;
+      --bg-deep: #05070d;
+      --panel-bg: rgba(8, 12, 22, 0.56);
+      --panel-border: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-sans: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      user-select: none;
+    }
+
+    /* Fullscreen 3D WebGL Stage */
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    #webgl-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Subtle cinematic vignette so left editorial typography pops without heavy boxes */
+    .stage-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 72% 48%, transparent 18%, rgba(5, 7, 13, 0.58) 78%),
+        linear-gradient(90deg, rgba(5, 7, 13, 0.88) 0%, rgba(5, 7, 13, 0.52) 42%, rgba(5, 7, 13, 0.08) 68%, rgba(5, 7, 13, 0.25) 100%);
+      transition: opacity 0.5s ease;
+    }
+
+    body.showcase-mode .stage-vignette {
+      opacity: 0.22;
+    }
+
+    /* Cinematic holographic sweep transition when cord is pulled */
+    .warp-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 72% 45%, rgba(var(--accent-rgb), 0.32), transparent 62%);
+      transition: opacity 0.22s ease;
+    }
+    .warp-flash.active {
+      opacity: 1;
+    }
+
+    /* Top Minimal Navigation Header */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 36px;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.14em;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .chapter-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(8, 12, 22, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .nav-pill:hover {
+      color: #fff;
+    }
+
+    .nav-pill.active {
+      color: #05070d;
+      background: var(--accent);
+      font-weight: 600;
+      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.45);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(8, 12, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.25s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.28);
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.12);
+    }
+
+    /* Editorial Left Content Stage — Clean, Breathable, Non-Blocking */
+    .hud-stage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(560px, 50vw);
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      padding: 88px 24px 72px 44px;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.showcase-mode .hud-stage {
+      opacity: 0;
+      transform: translateX(-40px);
+      pointer-events: none !important;
+    }
+
+    .chapter-panel {
+      width: 100%;
+      max-height: calc(100vh - 150px);
+      overflow-y: auto;
+      padding-right: 10px;
+      pointer-events: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chapter-panel.active {
+      display: block;
+    }
+
+    .chapter-panel.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .chapter-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .chapter-kicker::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .display-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 3.8vw, 3.35rem);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      margin: 0 0 16px 0;
+    }
+
+    .accent-text {
+      color: var(--accent);
+      text-shadow: 0 0 28px rgba(var(--accent-rgb), 0.35);
+      transition: color 0.4s ease;
+    }
+
+    .lead-copy {
+      font-size: 0.96rem;
+      line-height: 1.68;
+      color: #cbd5e1;
+      margin: 0 0 24px 0;
+      max-width: 46ch;
+    }
+
+    /* Sleek Glass Cards (Subtle, Ultra-Refined) */
+    .glass-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      backdrop-filter: blur(16px);
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(var(--accent-rgb), 0.42);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Skill Meter */
+    .skill-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .skill-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.6), var(--accent));
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.6);
+      transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Interactive 3D Cord Hotspot (Tracks 3D Handle in Real Time) */
+    .cord-hotspot {
+      position: fixed;
+      z-index: 25;
+      width: 112px;
+      height: 132px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .cord-hotspot:active {
+      cursor: grabbing;
+    }
+
+    .cord-reticle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(var(--accent-rgb), 0.72);
+      box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.35), inset 0 0 12px rgba(var(--accent-rgb), 0.2);
+      animation: pulseRing 2.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .cord-label {
+      margin-top: 10px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(5, 7, 13, 0.82);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(0.95); opacity: 0.75; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    /* Bottom Progress & Hint Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 44px;
+      right: 36px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .bottom-bar > * {
+      pointer-events: auto;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+
+    .progress-bar {
+      width: 110px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      transition: width 0.45s ease, background 0.45s ease;
+    }
+
+    .hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(8, 12, 22, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #cbd5e1;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Project Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 5, 10, 0.78);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 580px;
+      background: rgba(10, 15, 28, 0.96);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+      transform: translateY(14px) scale(0.98);
+      transition: transform 0.28s ease;
+    }
+
+    .modal-backdrop.open .modal-box {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Toast Notification (Replaces alert()) */
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 70;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(8, 13, 25, 0.92);
+      border: 1px solid var(--accent);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.05em;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+     * BRIGHT / LIGHT STUDIO THEME MODE
+     * ========================================================================= */
+    body.light-mode {
+      --bg-deep: #e8eef5;
+      --panel-bg: rgba(255, 255, 255, 0.72);
+      --panel-border: rgba(15, 23, 42, 0.12);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    body.light-mode .stage-vignette {
+      background:
+        radial-gradient(circle at 72% 48%, transparent 18%, rgba(226, 232, 240, 0.48) 78%),
+        linear-gradient(90deg, rgba(241, 245, 249, 0.92) 0%, rgba(241, 245, 249, 0.62) 42%, rgba(241, 245, 249, 0.08) 68%, rgba(241, 245, 249, 0.22) 100%);
+    }
+
+    body.light-mode .brand-mark,
+    body.light-mode .display-title {
+      color: #0f172a;
+    }
+
+    body.light-mode .lead-copy {
+      color: #334155;
+    }
+
+    body.light-mode .chapter-nav,
+    body.light-mode .icon-btn,
+    body.light-mode .hint-pill {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #1e293b;
+    }
+
+    body.light-mode .nav-pill {
+      color: #475569;
+    }
+
+    body.light-mode .nav-pill:hover {
+      color: #0f172a;
+    }
+
+    body.light-mode .nav-pill.active {
+      color: #ffffff;
+    }
+
+    body.light-mode .icon-btn:hover {
+      color: #0f172a;
+    }
+
+    body.light-mode .glass-card {
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    body.light-mode .glass-card:hover {
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+    }
+
+    body.light-mode .skill-track {
+      background: rgba(15, 23, 42, 0.1);
+    }
+
+    body.light-mode .cord-label {
+      background: rgba(255, 255, 255, 0.9);
+      color: #0f172a;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+    }
+
+    body.light-mode .modal-backdrop {
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    body.light-mode .modal-box {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18);
+    }
+
+    body.light-mode .toast {
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
+    }
+
+    /* Crisp Light-Mode Contrast Overrides for Tailwind Utilities */
+    body.light-mode .text-white { color: #0f172a !important; }
+    body.light-mode .text-slate-200 { color: #1e293b !important; }
+    body.light-mode .text-slate-300 { color: #334155 !important; }
+    body.light-mode .text-slate-400 { color: #64748b !important; }
+    body.light-mode .bg-white\/5 { background-color: rgba(15, 23, 42, 0.05) !important; }
+    body.light-mode .hover\:bg-white\/10:hover { background-color: rgba(15, 23, 42, 0.1) !important; }
+    body.light-mode .border-white\/10 { border-color: rgba(15, 23, 42, 0.12) !important; }
+    body.light-mode .border-white\/12 { border-color: rgba(15, 23, 42, 0.14) !important; }
+    body.light-mode .border-white\/15 { border-color: rgba(15, 23, 42, 0.18) !important; }
+
+    /* Responsive Adjustments for Tablet & Mobile */
+    @media (max-width: 960px) {
+      .top-bar {
+        padding: 16px 18px;
+      }
+      .chapter-nav {
+        display: none;
+      }
+      .stage-vignette {
+        background: linear-gradient(180deg, rgba(5, 7, 13, 0.18) 0%, rgba(5, 7, 13, 0.45) 42%, rgba(5, 7, 13, 0.94) 72%);
+      }
+      body.light-mode .stage-vignette {
+        background: linear-gradient(180deg, rgba(241, 245, 249, 0.18) 0%, rgba(241, 245, 249, 0.5) 42%, rgba(241, 245, 249, 0.95) 72%);
+      }
+      .hud-stage {
+        top: auto;
+        width: 100%;
+        height: 54vh;
+        padding: 16px 20px 64px 20px;
+        align-items: flex-end;
+      }
+      .chapter-panel {
+        max-height: calc(54vh - 80px);
+      }
+      .bottom-bar {
+        left: 20px;
+        right: 20px;
+        bottom: 14px;
+      }
+      .hint-pill {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Full-Screen Canvas -->
+  <div id="webgl-container" aria-label="Interactive 3D Futuristic Developer Workstation"></div>
+
+  <!-- Atmospheric Lighting Vignette -->
+  <div class="stage-vignette"></div>
+
+  <!-- Holographic Transition Flash -->
+  <div id="warpFlash" class="warp-flash"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-bar">
+    <div class="brand-mark" id="brandHome" title="Return to Overview">
+      <span class="brand-dot"></span>
+      <span>ROHIT</span>
+    </div>
+
+    <nav class="chapter-nav" aria-label="Portfolio Chapters">
+      <button class="nav-pill active" data-chapter="0">01 Intro</button>
+      <button class="nav-pill" data-chapter="1">02 Journey</button>
+      <button class="nav-pill" data-chapter="2">03 Skills</button>
+      <button class="nav-pill" data-chapter="3">04 Projects</button>
+      <button class="nav-pill" data-chapter="4">05 Contact</button>
+    </nav>
+
+    <div class="top-controls">
+      <button id="themeBtn" class="icon-btn" title="Switch between Dark and Bright studio mode">
+        <span id="themeLabel">☀ Bright</span>
+      </button>
+      <button id="showcaseBtn" class="icon-btn" title="Toggle Full 3D Character Orbit Mode">
+        <span id="showcaseLabel">3D Orbit</span>
+      </button>
+      <button id="soundBtn" class="icon-btn" title="Toggle Futuristic Sound FX">
+        <span id="soundLabel">SFX: ON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Interactive 3D Pull-Cord Hotspot (Locked dynamically to the 3D handle) -->
+  <div id="cordHotspot" class="cord-hotspot" role="button" tabindex="0" aria-label="Drag or click the quantum pull-cord to advance to the next chapter">
+    <div class="cord-reticle"></div>
+    <div id="cordLabel" class="cord-label">PULL CORD ↓</div>
+  </div>
+
+  <!-- Editorial Portfolio Chapters (Left Column) -->
+  <main class="hud-stage">
+    <!-- CHAPTER 0: INTRO -->
+    <section class="chapter-panel active visible" data-panel="0">
+      <div class="chapter-kicker">01 / MUMBAI, INDIA · PYTHON &amp; AI/ML</div>
+      <h1 class="display-title">
+        Rohit <span class="accent-text">Chawhan</span>
+      </h1>
+      <p class="lead-copy">
+        Python &amp; AI/ML Developer at <strong>Kanalytics</strong>. I architect scalable backend applications, REST APIs, CRM &amp; workflow automation systems, ETL data pipelines, and AI-enabled tools using Django, Flask, FastAPI, and modern databases.
+      </p>
+
+      <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="glass-card p-3.5">
+          <div class="text-xl font-bold text-white" style="font-family: var(--font-display);">3 Roles</div>
+          <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5" style="font-family: var(--font-mono);">Industry Exp</div>
+        </div>
+        <div class="glass-card p-3.5">
+          <div class="text-xl font-bold text-white" style="font-family: var(--font-display);">4+ Apps</div>
+          <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5" style="font-family: var(--font-mono);">Shipped Systems</div>
+        </div>
+        <div class="glass-card p-3.5">
+          <div class="text-xl font-bold text-white" style="font-family: var(--font-display);">AI / ML</div>
+          <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5" style="font-family: var(--font-mono);">Backend Focus</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button data-jump="3" class="px-5 py-3 rounded-xl font-semibold text-sm text-slate-950 transition-all cursor-pointer" style="background: var(--accent); box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.4);">
+          View Projects →
+        </button>
+        <button data-jump="4" class="px-5 py-3 rounded-xl font-medium text-sm text-slate-200 border border-white/15 bg-white/5 hover:bg-white/10 transition-all cursor-pointer">
+          Contact Me
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 mt-5">
+        <a href="https://www.linkedin.com/in/rohit-chawhan-204591239/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono bg-white/5 border border-white/12 text-slate-300 hover:text-white hover:border-sky-400 transition-all">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+          <span>LinkedIn ↗</span>
+        </a>
+        <a href="https://github.com/LordMelodias" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono bg-white/5 border border-white/12 text-slate-300 hover:text-white hover:border-sky-400 transition-all">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+          <span>GitHub ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- CHAPTER 1: EXPERIENCE & MINDSET -->
+    <section class="chapter-panel" data-panel="1">
+      <div class="chapter-kicker">02 / EXPERIENCE &amp; MINDSET</div>
+      <h2 class="display-title">
+        Automation &amp; <span class="accent-text">Intelligent</span> Systems.
+      </h2>
+      <p class="lead-copy">
+        I thrive on turning manual business bottlenecks into reliable, automated Python backends and AI-powered workflows.
+      </p>
+
+      <div class="space-y-2.5 mb-4">
+        <div class="glass-card p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-mono uppercase tracking-wider" style="color: var(--accent);">Kanalytics · Mumbai</span>
+            <span class="text-[10px] font-mono text-slate-400">Jun 2026 – Present</span>
+          </div>
+          <div class="text-sm font-semibold text-white">Python / AI-ML Developer</div>
+          <p class="text-xs text-slate-300 leading-relaxed mt-1 mb-0">
+            Building Python-based solutions and data-processing pipelines supporting production applications and AI/ML workflows.
+          </p>
+        </div>
+
+        <div class="glass-card p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-mono uppercase tracking-wider" style="color: var(--accent);">Sando Rotary Equipments · Mumbai</span>
+            <span class="text-[10px] font-mono text-slate-400">Apr 2025 – Jun 2026</span>
+          </div>
+          <div class="text-sm font-semibold text-white">Software Developer</div>
+          <p class="text-xs text-slate-300 leading-relaxed mt-1 mb-0">
+            Engineered internal CRM, enquiry &amp; order-to-delivery apps, web scraping/ETL pipelines, and automated PDF &amp; dashboard reporting.
+          </p>
+        </div>
+
+        <div class="glass-card p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-mono uppercase tracking-wider" style="color: var(--accent);">digiLateral Solution · Mumbai</span>
+            <span class="text-[10px] font-mono text-slate-400">Sep 2024 – Mar 2025</span>
+          </div>
+          <div class="text-sm font-semibold text-white">Python Backend Developer</div>
+          <p class="text-xs text-slate-300 leading-relaxed mt-1 mb-0">
+            Built REST APIs, managed MySQL/MongoDB databases, and integrated AI audio-denoising &amp; video background-removal features.
+          </p>
+        </div>
+      </div>
+
+      <div class="glass-card p-3.5">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-1">Certifications</div>
+        <div class="text-xs text-slate-200 leading-relaxed">
+          Fundamentals of Deep Learning (Aug 2024) · Crash Course on Python (Mar 2022)
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2: SKILLS -->
+    <section class="chapter-panel" data-panel="2">
+      <div class="chapter-kicker">03 / TECHNICAL ARSENAL</div>
+      <h2 class="display-title">
+        Python, APIs &amp; <span class="accent-text">AI / Data</span> Stack.
+      </h2>
+      <p class="lead-copy">
+        Production-tested expertise across backend frameworks, relational &amp; NoSQL databases, cloud infrastructure, and machine learning tooling.
+      </p>
+
+      <div class="glass-card p-5 space-y-4 mb-4">
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-medium text-white">Python &amp; REST API Architecture</span>
+            <span class="font-mono" style="color: var(--accent);">95%</span>
+          </div>
+          <div class="skill-track"><div class="skill-fill" data-level="95%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-medium text-white">Django / Flask / FastAPI</span>
+            <span class="font-mono" style="color: var(--accent);">92%</span>
+          </div>
+          <div class="skill-track"><div class="skill-fill" data-level="92%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-medium text-white">MongoDB &amp; MySQL Databases</span>
+            <span class="font-mono" style="color: var(--accent);">90%</span>
+          </div>
+          <div class="skill-track"><div class="skill-fill" data-level="90%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-medium text-white">AI/ML, ETL, Pandas &amp; Matplotlib</span>
+            <span class="font-mono" style="color: var(--accent);">86%</span>
+          </div>
+          <div class="skill-track"><div class="skill-fill" data-level="86%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-medium text-white">AWS (EC2, S3, EBS, ELB) &amp; Docker</span>
+            <span class="font-mono" style="color: var(--accent);">84%</span>
+          </div>
+          <div class="skill-track"><div class="skill-fill" data-level="84%"></div></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <span class="px-3 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 border border-white/10 text-slate-300">Django</span>
+        <span class="px-3 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 border border-white/10 text-slate-300">FastAPI</span>
+        <span class="px-3 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 border border-white/10 text-slate-300">Flask</span>
+        <span class="px-3 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 border border-white/10 text-slate-300">MongoDB</span>
+        <span class="px-3 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 border border-white/10 text-slate-300">MySQL</span>
+        <span class="px-3 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 border border-white/10 text-slate-300">AWS</span>
+        <span class="px-3 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 border border-white/10 text-slate-300">Docker</span>
+        <span class="px-3 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 border border-white/10 text-slate-300">Linux</span>
+        <span class="px-3 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 border border-white/10 text-slate-300">Jupyter</span>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3: PROJECT OVERVIEW -->
+    <section class="chapter-panel" data-panel="3">
+      <div class="chapter-kicker">04 / SELECTED PROJECTS</div>
+      <h2 class="display-title">
+        Shipped <span class="accent-text">Systems</span>.
+      </h2>
+      <p class="lead-copy">
+        Click any project below for a full breakdown of the problem solved, architecture, and key features.
+      </p>
+
+      <div class="space-y-2.5">
+        <article class="glass-card p-3.5 cursor-pointer project-item" data-project="0">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--accent);">01 · Dec 2025 – Jan 2026</div>
+              <h3 class="text-sm sm:text-base font-semibold text-white mt-0.5">MailSet — Email Marketing &amp; Automation</h3>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                End-to-end bulk email campaign engine built with Django &amp; MongoDB, combining AI-assisted copy generation with real-time delivery and open-rate analytics.
+              </p>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-slate-200 shrink-0">Inspect →</span>
+          </div>
+        </article>
+
+        <article class="glass-card p-3.5 cursor-pointer project-item" data-project="1">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--accent);">02 · Jun 2025 – Aug 2025</div>
+              <h3 class="text-sm sm:text-base font-semibold text-white mt-0.5">CRM &amp; Business Management App</h3>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Internal operations platform automating the entire enquiry-to-delivery lifecycle, client tracking, business dashboards, and one-click PDF document generation.
+              </p>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-slate-200 shrink-0">Inspect →</span>
+          </div>
+        </article>
+
+        <article class="glass-card p-3.5 cursor-pointer project-item" data-project="2">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--accent);">03 · Nov 2024 – Jan 2025</div>
+              <h3 class="text-sm sm:text-base font-semibold text-white mt-0.5">Qwiqly — URL Shortener &amp; QR Analytics</h3>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Lightweight Flask &amp; MongoDB link-management service that generates short URLs and dynamic QR codes with live click tracking in an admin dashboard.
+              </p>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-slate-200 shrink-0">Inspect →</span>
+          </div>
+        </article>
+
+        <article class="glass-card p-3.5 cursor-pointer project-item" data-project="3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--accent);">04 · Apr 2025</div>
+              <h3 class="text-sm sm:text-base font-semibold text-white mt-0.5">Company Website — sandogroup.com</h3>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Official corporate web presence for Sando Rotary Equipments Pvt. Ltd., engineered for fast load times, technical SEO visibility, and streamlined content updates.
+              </p>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-slate-200 shrink-0">Inspect →</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4: CONTACT -->
+    <section class="chapter-panel" data-panel="4">
+      <div class="chapter-kicker">05 / DIRECT CHANNELS</div>
+      <h2 class="display-title">
+        Let's Connect &amp; <span class="accent-text">Build</span>.
+      </h2>
+      <p class="lead-copy">
+        Based in <strong>Andheri West, Mumbai</strong>. Open to collaborating on Python backend systems, AI/ML workflows, and scalable web applications. Reach out directly through any channel below.
+      </p>
+
+      <div class="glass-card p-5 mb-3.5">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-1">Primary Email</div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <a href="mailto:rohitchauhan9880@gmail.com" class="text-sm sm:text-base font-semibold text-white hover:underline underline-offset-4">
+            rohitchauhan9880@gmail.com
+          </a>
+          <button type="button" id="copyEmailBtn" class="px-3.5 py-2 rounded-xl font-semibold text-xs text-slate-950 transition-all cursor-pointer" style="background: var(--accent); box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.35);">
+            Copy Email
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3.5">
+        <a href="tel:+919892943838" class="glass-card p-4 block">
+          <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-1">Phone / WhatsApp</div>
+          <div class="text-sm font-semibold text-white">+91 9892943838</div>
+          <div class="text-[11px] font-mono mt-1" style="color: var(--accent);">Call directly →</div>
+        </a>
+
+        <div class="glass-card p-4">
+          <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-1">Location</div>
+          <div class="text-sm font-semibold text-white">Andheri West, Mumbai</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-1">IST (UTC+5:30)</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2.5">
+        <a href="https://www.linkedin.com/in/rohit-chawhan-204591239/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono bg-white/5 border border-white/15 text-slate-200 hover:border-sky-400 transition-all">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+          <span>LinkedIn Profile ↗</span>
+        </a>
+        <a href="https://github.com/LordMelodias" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono bg-white/5 border border-white/15 text-slate-200 hover:border-sky-400 transition-all">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+          <span>GitHub (@LordMelodias) ↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom HUD Status & Controls -->
+  <footer class="bottom-bar">
+    <div class="progress-wrap">
+      <span id="chapterCounter">01 / 05</span>
+      <div class="progress-bar">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <span id="chapterNameLabel" class="uppercase hidden sm:inline">INTRO</span>
+    </div>
+
+    <div class="hint-pill">
+      <span>Drag or click the 3D cord</span>
+      <span class="text-slate-500">·</span>
+      <span>Scroll / ↑↓ keys</span>
+    </div>
+  </footer>
+
+  <!-- Project Detail Modal -->
+  <div id="projectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-box">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <div id="modalTag" class="text-xs font-mono uppercase tracking-widest" style="color: var(--accent);">CASE STUDY</div>
+          <h3 id="modalTitle" class="text-2xl font-bold text-white mt-1" style="font-family: var(--font-display);">Project Title</h3>
+        </div>
+        <button id="closeModalBtn" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-slate-300 hover:text-white cursor-pointer">ESC</button>
+      </div>
+      <p id="modalDesc" class="text-sm text-slate-300 leading-relaxed mb-4"></p>
+      <div class="mb-5">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-2">Key Highlights</div>
+        <ul id="modalHighlights" class="space-y-1.5 text-xs text-slate-200 leading-relaxed list-none p-0 m-0"></ul>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mb-5" id="modalMetrics"></div>
+      <div class="flex flex-wrap gap-2 mb-6" id="modalStack"></div>
+      <div class="flex justify-end">
+        <button id="modalDoneBtn" class="px-4 py-2 rounded-xl text-xs font-mono font-semibold text-slate-950 cursor-pointer" style="background: var(--accent);">Close Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Message -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+       * 1. PORTFOLIO CHAPTERS & PROJECT DATA
+       * ========================================================================= */
+      const CHAPTERS = [
+        { name: 'INTRO',    css: '#38bdf8', rgb: '56, 189, 248',  hex: 0x38bdf8, secondary: 0x6366f1 },
+        { name: 'JOURNEY',  css: '#a78bfa', rgb: '167, 139, 250', hex: 0xa78bfa, secondary: 0x38bdf8 },
+        { name: 'SKILLS',   css: '#34d399', rgb: '52, 211, 153',  hex: 0x34d399, secondary: 0x0ea5e9 },
+        { name: 'PROJECTS', css: '#f59e0b', rgb: '245, 158, 11',  hex: 0xf59e0b, secondary: 0xec4899 },
+        { name: 'CONTACT',  css: '#f43f5e', rgb: '244, 63, 94',   hex: 0xf43f5e, secondary: 0x8b5cf6 }
+      ];
+
+      const PROJECTS = [
+        {
+          tag: 'EMAIL AUTOMATION · DEC 2025 – JAN 2026',
+          title: 'MailSet — Email Marketing & Automation Platform',
+          desc: 'Designed and built a scalable bulk-email marketing platform using Django and MongoDB to help teams create, send, and measure targeted email campaigns from a single workspace.',
+          highlights: [
+            'Built automated bulk-email dispatching with real-time delivery status and open/impression tracking.',
+            'Integrated AI-assisted campaign copywriting to help users draft engaging subject lines and email bodies faster.',
+            'Engineered interactive analytics dashboards to visualize campaign reach, engagement rates, and historical performance.'
+          ],
+          metrics: [
+            { val: 'Django', lbl: 'Core Engine' },
+            { val: 'AI Copy', lbl: 'Campaigns' },
+            { val: 'Live', lbl: 'Tracking' }
+          ],
+          stack: ['Python', 'Django', 'MongoDB', 'AI Content', 'Analytics Dashboard', 'REST APIs']
+        },
+        {
+          tag: 'ENTERPRISE WORKFLOW · JUN 2025 – AUG 2025',
+          title: 'CRM & Business Management Application',
+          desc: 'Developed a custom internal CRM and operations platform in Django and MongoDB to replace manual spreadsheets and unify customer enquiries, orders, and business reporting.',
+          highlights: [
+            'Centralized lead enquiries, customer profiles, and order-to-delivery pipelines with live stage tracking.',
+            'Automated generation of formatted business documents and downloadable PDF reports to cut manual paperwork.',
+            'Built management dashboards aggregating multi-source operational data for faster day-to-day decision-making.'
+          ],
+          metrics: [
+            { val: 'End-to-End', lbl: 'Order Flow' },
+            { val: 'Auto PDF', lbl: 'Documents' },
+            { val: 'MongoDB', lbl: 'Data Layer' }
+          ],
+          stack: ['Python', 'Django', 'MongoDB', 'PDF Generation', 'CRM Workflows', 'Reporting']
+        },
+        {
+          tag: 'ANALYTICS SYSTEM · NOV 2024 – JAN 2025',
+          title: 'Qwiqly — URL Shortener & QR Analytics',
+          desc: 'Created a fast, lightweight Flask and MongoDB web service that converts long links into branded short URLs and scannable QR codes backed by click analytics.',
+          highlights: [
+            'Implemented low-latency URL redirection and automatic dynamic QR code generation for every shortened link.',
+            'Captured real-time click and scan telemetry stored cleanly in MongoDB for campaign monitoring.',
+            'Built a dedicated admin dashboard to manage active links, inspect traffic metrics, and audit usage.'
+          ],
+          metrics: [
+            { val: 'Flask', lbl: 'Microservice' },
+            { val: 'QR Gen', lbl: 'Dynamic' },
+            { val: 'Admin UI', lbl: 'Telemetry' }
+          ],
+          stack: ['Python', 'Flask', 'MongoDB', 'QR Analytics', 'REST APIs', 'Admin Dashboard']
+        },
+        {
+          tag: 'CORPORATE WEB · APR 2025',
+          title: 'Company Website — sandogroup.com',
+          desc: 'Developed, deployed, and maintained the official corporate website for Sando Rotary Equipments Pvt. Ltd. to showcase industrial products and strengthen search visibility.',
+          highlights: [
+            'Handled end-to-end website development, production deployment, and ongoing reliability maintenance.',
+            'Implemented technical SEO improvements, metadata structuring, and performance tuning to boost organic reach.',
+            'Managed structured product catalog and content updates to keep company offerings current for clients.'
+          ],
+          metrics: [
+            { val: 'Live', lbl: 'Production' },
+            { val: 'SEO', lbl: 'Optimized' },
+            { val: 'Managed', lbl: 'Deployment' }
+          ],
+          stack: ['Web Development', 'Deployment', 'SEO', 'Content Management', 'Performance']
+        }
+      ];
+
+      /* =========================================================================
+       * 2. DOM REFERENCES & UI STATE
+       * ========================================================================= */
+      const container = document.getElementById('webgl-container');
+      const cordHotspot = document.getElementById('cordHotspot');
+      const cordLabel = document.getElementById('cordLabel');
+      const warpFlash = document.getElementById('warpFlash');
+      const navPills = Array.from(document.querySelectorAll('.nav-pill'));
+      const panels = Array.from(document.querySelectorAll('.chapter-panel'));
+      const chapterCounter = document.getElementById('chapterCounter');
+      const chapterNameLabel = document.getElementById('chapterNameLabel');
+      const progressFill = document.getElementById('progressFill');
+      const themeBtn = document.getElementById('themeBtn');
+      const themeLabel = document.getElementById('themeLabel');
+      const showcaseBtn = document.getElementById('showcaseBtn');
+      const showcaseLabel = document.getElementById('showcaseLabel');
+      const soundBtn = document.getElementById('soundBtn');
+      const soundLabel = document.getElementById('soundLabel');
+      const toastEl = document.getElementById('toast');
+
+      let currentChapter = 0;
+      let isTransitioning = false;
+      let isLightMode = false;
+      let soundEnabled = true;
+      let audioCtx = null;
+      let toastTimer = null;
+
+      /* =========================================================================
+       * 3. SUBTLE FUTURISTIC WEB AUDIO SYNTH (NO EXTERNAL FILES)
+       * ========================================================================= */
+      function initAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playPullSound(type) {
+        if (!soundEnabled) return;
+        try {
+          initAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          if (type === 'grab') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(420, now + 0.08);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.12);
+          } else if (type === 'trigger') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(180, now);
+            osc.frequency.exponentialRampToValueAtTime(640, now + 0.18);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          }
+        } catch (err) {
+          // Audio blocked or unsupported; fail silently
+        }
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      /* =========================================================================
+       * 4. THREE.JS STUDIO SCENE + SCULPTED CYBER-DEVELOPER + 2-BONE IK
+       * ========================================================================= */
+      let scene, camera, renderer;
+      let ambientLight, keyLight, accentLight, rimLight, screenLight, targetAccentColor, currentAccentColor;
+      let floorMat, gridDark, gridLight;
+      let stationGroup;
+
+      const darkBgColor = new THREE.Color(0x05070d);
+      const lightBgColor = new THREE.Color(0xe8eef5);
+      const darkFloorColor = new THREE.Color(0x070b14);
+      const lightFloorColor = new THREE.Color(0xdbe4f0);
+      let monitorCanvas, monitorCtx, monitorTex;
+      let sideCanvas, sideCtx, sideTex;
+      let torsoPivot, headGroup, visorMesh, leftArmRig, rightArmRig;
+      let cordGroup, cordCableMesh, cordHandle, cordGlowRing, cordShockwave;
+      let holoRingMesh, ambientParticles;
+      let pcFanMesh;
+      let sceneReady = false;
+
+      // Pull-cord spring physics & animation state
+      let isDraggingCord = false;
+      let dragStartY = 0;
+      let pullTarget = 0;       // 0 = idle, 1 = fully pulled
+      let pullCurrent = 0;
+      let pullVel = 0;
+      let reachWeight = 0;      // 0 = typing on PC, 1 = hand locked onto quantum cord
+      let autoPullPhase = 0;    // > 0 when auto-animating a pull (button/scroll/nav)
+      let pendingChapter = null;
+      let shockwaveProgress = 1;
+
+      // Camera parallax & Showcase 3D orbit state
+      let mouseX = 0;
+      let mouseY = 0;
+      let isShowcase = false;
+      let showcaseBlend = 0;
+      let orbitYaw = 0;
+      let targetOrbitYaw = 0;
+      let orbitPitch = 0;
+      let targetOrbitPitch = 0;
+      let isOrbiting = false;
+      let orbitLastX = 0;
+      let orbitLastY = 0;
+
+      const camLookCurrent = new THREE.Vector3(0.45, 1.05, 0);
+      const camLookDesired = new THREE.Vector3(0.45, 1.05, 0);
+      const tempVecA = new THREE.Vector3();
+      const tempVecB = new THREE.Vector3();
+      const tempVecC = new THREE.Vector3();
+      const tempVecD = new THREE.Vector3();
+      const upVec = new THREE.Vector3(0, 1, 0);
+
+      /**
+       * Helper: Builds a smooth capsule segment (compatible with Three.js r128)
+       * aligned along the +Y axis from y = 0 to y = length.
+       */
+      function createBoneSegment(radiusTop, radiusBottom, length, material) {
+        const group = new THREE.Group();
+        const cyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(radiusTop, radiusBottom, length, 16),
+          material
+        );
+        cyl.position.y = length * 0.5;
+        cyl.castShadow = true;
+        group.add(cyl);
+
+        const capBottom = new THREE.Mesh(new THREE.SphereGeometry(radiusBottom, 14, 12), material);
+        group.add(capBottom);
+
+        const capTop = new THREE.Mesh(new THREE.SphereGeometry(radiusTop, 14, 12), material);
+        capTop.position.y = length;
+        group.add(capTop);
+
+        return group;
+      }
+
+      /**
+       * Helper: Builds an articulated 2-bone IK arm rig (upper arm + elbow joint + forearm + sculpted hand).
+       * Using real-time analytic 2-bone IK guarantees the hand physically grabs and tracks the 3D cord handle.
+       */
+      function createIKArm(upperLen, lowerLen, jacketMat, accentMat, gloveMat) {
+        const root = new THREE.Group();
+
+        const upper = createBoneSegment(0.056, 0.068, upperLen, jacketMat);
+        // Glowing cyber seam ring near shoulder/cuff
+        const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.006, 8, 20), accentMat);
+        cuff.rotation.x = Math.PI / 2;
+        cuff.position.y = upperLen * 0.85;
+        upper.add(cuff);
+        root.add(upper);
+
+        const lower = createBoneSegment(0.044, 0.054, lowerLen, jacketMat);
+        const wristBand = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.006, 8, 20), accentMat);
+        wristBand.rotation.x = Math.PI / 2;
+        wristBand.position.y = lowerLen * 0.92;
+        lower.add(wristBand);
+        root.add(lower);
+
+        // Sleek sculpted cyber-glove hand
+        const hand = new THREE.Group();
+        const palm = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.032, 0.088), gloveMat);
+        palm.position.set(0, 0, 0.03);
+        hand.add(palm);
+
+        const fingers = [];
+        for (let i = 0; i < 4; i++) {
+          const f = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.018, 0.055), gloveMat);
+          f.position.set(-0.024 + i * 0.016, -0.004, 0.082);
+          hand.add(f);
+          fingers.push(f);
+        }
+        root.add(hand);
+
+        return { root, upper, lower, hand, fingers, upperLen, lowerLen };
+      }
+
+      /**
+       * Analytic 2-Bone IK Solver in station-local space.
+       * Places upper arm from shoulder -> elbow, forearm from elbow -> handTarget,
+       * and aligns the hand smoothly along the forearm direction.
+       */
+      function solveTwoBoneIK(armRig, shoulderPos, targetPos, poleHint) {
+        const L1 = armRig.upperLen;
+        const L2 = armRig.lowerLen;
+
+        const dir = tempVecA.subVectors(targetPos, shoulderPos);
+        let dist = dir.length();
+        const maxReach = L1 + L2 - 0.004;
+        const minReach = Math.abs(L1 - L2) + 0.01;
+        dist = Math.max(minReach, Math.min(maxReach, dist));
+
+        const u = tempVecB.copy(dir).normalize();
+
+        // Project pole hint orthogonal to u
+        const poleProj = tempVecC.copy(poleHint).addScaledVector(u, -poleHint.dot(u));
+        if (poleProj.lengthSq() < 0.0001) poleProj.set(0, -1, 0);
+        poleProj.normalize();
+
+        const cosA = THREE.MathUtils.clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
+        const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+
+        const elbowPos = tempVecD
+          .copy(shoulderPos)
+          .addScaledVector(u, L1 * cosA)
+          .addScaledVector(poleProj, L1 * sinA);
+
+        // Orient upper arm from shoulderPos -> elbowPos
+        armRig.upper.position.copy(shoulderPos);
+        const upperDir = new THREE.Vector3().subVectors(elbowPos, shoulderPos).normalize();
+        armRig.upper.quaternion.setFromUnitVectors(upVec, upperDir);
+
+        // Orient lower arm from elbowPos -> actual reached target
+        const reachedTarget = new THREE.Vector3().copy(shoulderPos).addScaledVector(u, dist);
+        armRig.lower.position.copy(elbowPos);
+        const lowerDir = new THREE.Vector3().subVectors(reachedTarget, elbowPos).normalize();
+        armRig.lower.quaternion.setFromUnitVectors(upVec, lowerDir);
+
+        // Place hand right at the wrist/target
+        armRig.hand.position.copy(reachedTarget);
+        armRig.hand.lookAt(
+          armRig.root.localToWorld(reachedTarget.clone().add(lowerDir))
+        );
+      }
+
+      /**
+       * Creates dynamic canvas textures for the curved ultrawide main monitor & vertical code monitor
+       */
+      function createMonitorTextures() {
+        monitorCanvas = document.createElement('canvas');
+        monitorCanvas.width = 512;
+        monitorCanvas.height = 256;
+        monitorCtx = monitorCanvas.getContext('2d');
+        monitorTex = new THREE.CanvasTexture(monitorCanvas);
+
+        sideCanvas = document.createElement('canvas');
+        sideCanvas.width = 256;
+        sideCanvas.height = 384;
+        sideCtx = sideCanvas.getContext('2d');
+        sideTex = new THREE.CanvasTexture(sideCanvas);
+      }
+
+      function updateMonitors(t, accentCss) {
+        if (!monitorCtx || !sideCtx) return;
+
+        // --- MAIN ULTRAWIDE MONITOR ---
+        const ctx = monitorCtx;
+        ctx.fillStyle = '#040814';
+        ctx.fillRect(0, 0, 512, 256);
+
+        // Top HUD bar
+        ctx.fillStyle = 'rgba(255,255,255,0.05)';
+        ctx.fillRect(0, 0, 512, 24);
+        ctx.fillStyle = accentCss;
+        ctx.fillRect(14, 9, 44, 6);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(72, 10, 80, 4);
+        ctx.fillRect(420, 10, 74, 4);
+
+        // Left Code Editor pane
+        for (let i = 0; i < 11; i++) {
+          const y = 38 + i * 17;
+          const indent = (i % 4 === 1 || i % 4 === 2) ? 26 : 14;
+          const w = 55 + ((Math.sin(i * 2.1 + Math.floor(t * 2.2)) + 1) * 65);
+          ctx.fillStyle = i % 3 === 0 ? accentCss : 'rgba(148, 163, 184, 0.42)';
+          ctx.fillRect(indent, y, w, 6);
+          if (i % 2 === 0) {
+            ctx.fillStyle = 'rgba(255,255,255,0.22)';
+            ctx.fillRect(indent + w + 8, y, 28, 6);
+          }
+        }
+
+        // Right 3D Telemetry Waveform & Node Graph
+        ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+        ctx.strokeRect(268, 36, 228, 198);
+
+        ctx.beginPath();
+        ctx.strokeStyle = accentCss;
+        ctx.lineWidth = 2.5;
+        for (let x = 0; x <= 212; x += 4) {
+          const px = 276 + x;
+          const py = 128 + Math.sin(x * 0.055 + t * 4.5) * 30 + Math.cos(x * 0.025 - t * 2.4) * 14;
+          if (x === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Live bars at bottom right
+        for (let b = 0; b < 10; b++) {
+          const bh = 12 + Math.abs(Math.sin(t * 3.1 + b * 0.8)) * 34;
+          ctx.fillStyle = b % 2 === 0 ? accentCss : 'rgba(255,255,255,0.2)';
+          ctx.fillRect(280 + b * 20, 224 - bh, 11, bh);
+        }
+
+        monitorTex.needsUpdate = true;
+
+        // --- VERTICAL SIDE MONITOR ---
+        const sctx = sideCtx;
+        sctx.fillStyle = '#050916';
+        sctx.fillRect(0, 0, 256, 384);
+
+        sctx.strokeStyle = accentCss;
+        sctx.lineWidth = 2;
+        sctx.beginPath();
+        sctx.arc(128, 110, 56, t * 1.4, t * 1.4 + Math.PI * 1.35);
+        sctx.stroke();
+
+        sctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        sctx.beginPath();
+        sctx.arc(128, 110, 38, -t * 1.9, -t * 1.9 + Math.PI * 1.1);
+        sctx.stroke();
+
+        for (let i = 0; i < 8; i++) {
+          const y = 200 + i * 20;
+          const w = 60 + Math.abs(Math.sin(t * 1.8 + i)) * 130;
+          sctx.fillStyle = i === 0 ? accentCss : 'rgba(203, 213, 225, 0.25)';
+          sctx.fillRect(24, y, w, 7);
+        }
+
+        sideTex.needsUpdate = true;
+      }
+
+      /**
+       * Initializes the full-screen 3D Futuristic Studio, Sculpted Cyber-Developer, Workstation & Quantum Pull-Cord
+       */
+      function initThreeScene() {
+        try {
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0x05070d);
+          scene.fog = new THREE.FogExp2(0x05070d, 0.085);
+
+          camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 60);
+
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.18;
+          container.appendChild(renderer.domElement);
+
+          targetAccentColor = new THREE.Color(CHAPTERS[0].hex);
+          currentAccentColor = new THREE.Color(CHAPTERS[0].hex);
+
+          /* --- STUDIO 3-POINT LIGHTING --- */
+          ambientLight = new THREE.HemisphereLight(0x94a3b8, 0x05070d, 0.55);
+          scene.add(ambientLight);
+
+          keyLight = new THREE.DirectionalLight(0xe2e8f0, 0.95);
+          keyLight.position.set(3.5, 5.5, 4.2);
+          keyLight.castShadow = true;
+          keyLight.shadow.mapSize.set(1024, 1024);
+          scene.add(keyLight);
+
+          // Dramatic colored rim light behind the developer & workstation
+          rimLight = new THREE.PointLight(CHAPTERS[0].hex, 3.6, 11);
+          rimLight.position.set(2.4, 2.7, -2.1);
+          scene.add(rimLight);
+
+          // Dynamic accent fill near the quantum pull-cord
+          accentLight = new THREE.PointLight(CHAPTERS[0].hex, 2.4, 8);
+          accentLight.position.set(2.2, 1.9, 1.2);
+          scene.add(accentLight);
+
+          // Cool monitor bounce light illuminating the developer's visor & jacket
+          screenLight = new THREE.PointLight(CHAPTERS[0].hex, 1.8, 4.5);
+          screenLight.position.set(1.2, 1.25, 0.2);
+          scene.add(screenLight);
+
+          /* --- FLOOR & ARCHITECTURAL STAGE --- */
+          floorMat = new THREE.MeshStandardMaterial({
+            color: 0x070b14,
+            roughness: 0.28,
+            metalness: 0.65
+          });
+          const floor = new THREE.Mesh(new THREE.PlaneGeometry(32, 32), floorMat);
+          floor.rotation.x = -Math.PI / 2;
+          floor.receiveShadow = true;
+          scene.add(floor);
+
+          gridDark = new THREE.GridHelper(26, 44, 0x1e293b, 0x0f172a);
+          gridDark.position.y = 0.004;
+          scene.add(gridDark);
+
+          gridLight = new THREE.GridHelper(26, 44, 0x94a3b8, 0xcbd5e1);
+          gridLight.position.y = 0.004;
+          gridLight.visible = false;
+          scene.add(gridLight);
+
+          // Subtle Holographic Stage Ring under Workstation
+          const stageRingMat = new THREE.MeshBasicMaterial({
+            color: CHAPTERS[0].hex,
+            transparent: true,
+            opacity: 0.25
+          });
+          holoRingMesh = new THREE.Mesh(new THREE.RingGeometry(1.78, 1.82, 64), stageRingMat);
+          holoRingMesh.rotation.x = -Math.PI / 2;
+          holoRingMesh.position.set(1.35, 0.008, -0.2);
+          scene.add(holoRingMesh);
+
+          /* --- SHARED PREMIUM MATERIALS --- */
+          const obsidianMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.32, metalness: 0.72 });
+          const carbonMat = new THREE.MeshStandardMaterial({ color: 0x161f33, roughness: 0.48, metalness: 0.45 });
+          const titaniumMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.25, metalness: 0.85 });
+          const jacketMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.52, metalness: 0.28 });
+          const pantsMat = new THREE.MeshStandardMaterial({ color: 0x0b1120, roughness: 0.65, metalness: 0.15 });
+          const helmetMat = new THREE.MeshStandardMaterial({ color: 0x0e1526, roughness: 0.16, metalness: 0.85 });
+          const accentEmissive = new THREE.MeshStandardMaterial({
+            color: CHAPTERS[0].hex,
+            emissive: CHAPTERS[0].hex,
+            emissiveIntensity: 1.55,
+            roughness: 0.2,
+            metalness: 0.4
+          });
+          const visorMat = new THREE.MeshStandardMaterial({
+            color: CHAPTERS[0].hex,
+            emissive: CHAPTERS[0].hex,
+            emissiveIntensity: 0.95,
+            roughness: 0.06,
+            metalness: 0.95
+          });
+          scene.userData.accentEmissive = accentEmissive;
+          scene.userData.visorMat = visorMat;
+
+          /* --- WORKSTATION + DEVELOPER ROOT GROUP --- */
+          // Positioned on the right half on desktop so the character has full unobstructed presence
+          stationGroup = new THREE.Group();
+          stationGroup.position.set(1.35, 0, -0.2);
+          stationGroup.rotation.y = -0.68; // Open 3/4 cinematic hero angle
+          scene.add(stationGroup);
+
+          createMonitorTextures();
+
+          /* --- 1. FUTURISTIC FLOATING CARBON DESK --- */
+          const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.055, 0.78), obsidianMat);
+          deskTop.position.set(0, 0.76, -0.28);
+          deskTop.castShadow = true;
+          deskTop.receiveShadow = true;
+          stationGroup.add(deskTop);
+
+          // Glowing LED edge strip along front of desk
+          const deskTrim = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.012, 0.012), accentEmissive);
+          deskTrim.position.set(0, 0.76, 0.112);
+          stationGroup.add(deskTrim);
+
+          // Sculpted angled cyber desk legs
+          [-0.76, 0.76].forEach((lx) => {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.75, 0.56), carbonMat);
+            leg.position.set(lx, 0.375, -0.28);
+            leg.castShadow = true;
+            stationGroup.add(leg);
+          });
+
+          // Curved Ultrawide Main Monitor
+          const monitorStand = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.34, 12), titaniumMat);
+          monitorStand.position.set(0, 0.95, -0.52);
+          stationGroup.add(monitorStand);
+
+          const monitorBezel = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.46, 0.035), obsidianMat);
+          monitorBezel.position.set(0, 1.15, -0.49);
+          stationGroup.add(monitorBezel);
+
+          const monitorScreen = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.01, 0.41),
+            new THREE.MeshBasicMaterial({ map: monitorTex })
+          );
+          monitorScreen.position.set(0, 1.15, -0.471);
+          stationGroup.add(monitorScreen);
+
+          // Vertical Secondary Code Monitor (Left of Desk)
+          const sideBezel = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.48, 0.03), obsidianMat);
+          sideBezel.position.set(-0.68, 1.13, -0.34);
+          sideBezel.rotation.y = 0.45;
+          stationGroup.add(sideBezel);
+
+          const sideScreen = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.28, 0.44),
+            new THREE.MeshBasicMaterial({ map: sideTex })
+          );
+          sideScreen.position.set(-0.668, 1.13, -0.325);
+          sideScreen.rotation.y = 0.45;
+          stationGroup.add(sideScreen);
+
+          // Sleek Mechanical Backlit Keyboard & Mouse
+          const kbBase = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.15), obsidianMat);
+          kbBase.position.set(-0.04, 0.798, -0.1);
+          stationGroup.add(kbBase);
+
+          const kbGlow = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.008, 0.12), accentEmissive);
+          kbGlow.position.set(-0.04, 0.808, -0.1);
+          stationGroup.add(kbGlow);
+
+          const mouseMesh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.022, 0.095), obsidianMat);
+          mouseMesh.position.set(0.27, 0.798, -0.1);
+          stationGroup.add(mouseMesh);
+
+          // Compact Glass-Side Cyber PC Tower on Desk Right
+          const pcTower = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.38), obsidianMat);
+          pcTower.position.set(0.68, 0.99, -0.36);
+          pcTower.castShadow = true;
+          stationGroup.add(pcTower);
+
+          const pcStrip = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.38, 0.012), accentEmissive);
+          pcStrip.position.set(0.57, 0.99, -0.17);
+          stationGroup.add(pcStrip);
+
+          pcFanMesh = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.009, 8, 20), accentEmissive);
+          pcFanMesh.position.set(0.68, 0.99, -0.168);
+          stationGroup.add(pcFanMesh);
+
+          /* --- 2. ERGONOMIC FUTURISTIC STUDIO CHAIR --- */
+          const chairGroup = new THREE.Group();
+          chairGroup.position.set(0, 0, 0.34);
+          stationGroup.add(chairGroup);
+
+          const chairPost = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.44, 14), titaniumMat);
+          chairPost.position.y = 0.24;
+          chairGroup.add(chairPost);
+
+          // 5-Star Base
+          for (let i = 0; i < 5; i++) {
+            const angle = (i / 5) * Math.PI * 2;
+            const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.025, 0.3), obsidianMat);
+            spoke.position.set(Math.sin(angle) * 0.15, 0.04, Math.cos(angle) * 0.15);
+            spoke.rotation.y = angle;
+            chairGroup.add(spoke);
+          }
+
+          const seatCushion = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.065, 0.44), carbonMat);
+          seatCushion.position.set(0, 0.47, 0);
+          seatCushion.castShadow = true;
+          chairGroup.add(seatCushion);
+
+          const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.64, 0.05), carbonMat);
+          backrest.position.set(0, 0.82, 0.21);
+          backrest.rotation.x = 0.1;
+          backrest.castShadow = true;
+          chairGroup.add(backrest);
+
+          const backAccent = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.5, 0.02), accentEmissive);
+          backAccent.position.set(0, 0.82, 0.24);
+          backAccent.rotation.x = 0.1;
+          chairGroup.add(backAccent);
+
+          /* --- 3. SCULPTED CYBER-MINIMALIST DEVELOPER PROTAGONIST --- */
+          // Seated cleanly at z = 0.32 facing the workstation (-Z)
+          const devRoot = new THREE.Group();
+          devRoot.position.set(0, 0.51, 0.32);
+          stationGroup.add(devRoot);
+
+          // Pelvis & Sculpted Seated Legs (Thighs + Shins + Sleek Sneakers planted on floor)
+          const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.22), pantsMat);
+          pelvis.position.set(0, 0.04, 0);
+          devRoot.add(pelvis);
+
+          [-0.1, 0.1].forEach((sideX) => {
+            // Thigh extending forward toward desk
+            const thigh = createBoneSegment(0.072, 0.082, 0.4, pantsMat);
+            thigh.position.set(sideX, 0.04, -0.02);
+            thigh.rotation.x = -Math.PI / 2 + 0.06;
+            devRoot.add(thigh);
+
+            // Shin going down to floor
+            const shin = createBoneSegment(0.054, 0.068, 0.42, pantsMat);
+            shin.position.set(sideX, 0.02, -0.4);
+            shin.rotation.x = Math.PI - 0.08;
+            devRoot.add(shin);
+
+            // Futuristic Tech Sneaker
+            const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.065, 0.22), obsidianMat);
+            shoe.position.set(sideX, -0.46, -0.44);
+            devRoot.add(shoe);
+
+            const sole = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.015, 0.225), accentEmissive);
+            sole.position.set(sideX, -0.495, -0.44);
+            devRoot.add(sole);
+          });
+
+          // Articulated Torso Pivot
+          torsoPivot = new THREE.Group();
+          torsoPivot.position.set(0, 0.1, 0.02);
+          devRoot.add(torsoPivot);
+
+          // Sculpted Tapered Techwear Jacket Torso
+          const torsoCore = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.145, 0.46, 16), jacketMat);
+          torsoCore.scale.set(1.18, 1, 0.72);
+          torsoCore.position.y = 0.23;
+          torsoCore.castShadow = true;
+          torsoPivot.add(torsoCore);
+
+          // Structured Techwear Collar & Chest Seam
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.028, 10, 24), obsidianMat);
+          collar.rotation.x = Math.PI / 2;
+          collar.position.set(0, 0.46, -0.01);
+          torsoPivot.add(collar);
+
+          const chestLine = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.34, 0.016), accentEmissive);
+          chestLine.position.set(0, 0.25, -0.132);
+          torsoPivot.add(chestLine);
+
+          // Shoulder Caps
+          [-0.21, 0.21].forEach((sx) => {
+            const shoulderPad = new THREE.Mesh(new THREE.SphereGeometry(0.078, 16, 14), obsidianMat);
+            shoulderPad.position.set(sx, 0.42, 0);
+            torsoPivot.add(shoulderPad);
+          });
+
+          // Sleek Sculpted Cyber-Helmet Head (Daft Punk / Vision Pro Aesthetic — Clean, Iconic, Zero Uncanny Valley)
+          headGroup = new THREE.Group();
+          headGroup.position.set(0, 0.56, -0.01);
+          torsoPivot.add(headGroup);
+
+          const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.062, 0.11, 14), obsidianMat);
+          neck.position.y = -0.06;
+          headGroup.add(neck);
+
+          const helmetShell = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 20), helmetMat);
+          helmetShell.scale.set(0.92, 1.06, 1.05);
+          helmetShell.position.y = 0.06;
+          helmetShell.castShadow = true;
+          headGroup.add(helmetShell);
+
+          // Seamless Curved Glowing Visor
+          visorMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(0.142, 24, 16, -Math.PI * 0.84, Math.PI * 0.68, Math.PI * 0.32, Math.PI * 0.34),
+            visorMat
+          );
+          visorMesh.scale.set(0.94, 1.04, 1.08);
+          visorMesh.position.set(0, 0.062, -0.008);
+          headGroup.add(visorMesh);
+
+          // Sleek Acoustic Ear Pods with LED Ring
+          [-0.136, 0.136].forEach((ex) => {
+            const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.025, 16), obsidianMat);
+            pod.rotation.z = Math.PI / 2;
+            pod.position.set(ex, 0.055, 0.01);
+            headGroup.add(pod);
+
+            const podRing = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.004, 8, 20), accentEmissive);
+            podRing.rotation.y = Math.PI / 2;
+            podRing.position.set(ex + (ex > 0 ? 0.014 : -0.014), 0.055, 0.01);
+            headGroup.add(podRing);
+          });
+
+          // Real-Time 2-Bone IK Arms (Attached directly to stationGroup for exact world-consistent IK!)
+          leftArmRig = createIKArm(0.31, 0.30, jacketMat, accentEmissive, obsidianMat);
+          rightArmRig = createIKArm(0.31, 0.30, jacketMat, accentEmissive, obsidianMat);
+          stationGroup.add(leftArmRig.root);
+          stationGroup.add(rightArmRig.root);
+
+          /* --- 4. HANGING 3D QUANTUM PULL-CORD (IN NATURAL REACH OF RIGHT HAND) --- */
+          // Placed at x = 0.44, z = 0.08 so the developer reaches smoothly up-right and pulls straight down
+          cordGroup = new THREE.Group();
+          cordGroup.position.set(0.44, 0, 0.08);
+          stationGroup.add(cordGroup);
+
+          cordCableMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.007, 0.007, 4.6, 10),
+            titaniumMat
+          );
+          cordCableMesh.position.y = 3.85;
+          cordGroup.add(cordCableMesh);
+
+          cordHandle = new THREE.Group();
+          cordHandle.position.y = 1.56; // Idle height (comfortably overhead/front-right)
+          cordGroup.add(cordHandle);
+
+          // Machined Metallic Grip + Glowing Holographic Core
+          const gripBody = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.14, 16), obsidianMat);
+          cordHandle.add(gripBody);
+
+          const gripCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.058, 0), accentEmissive);
+          gripCore.position.y = -0.095;
+          cordHandle.add(gripCore);
+
+          cordGlowRing = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.009, 10, 28), accentEmissive);
+          cordGlowRing.rotation.x = Math.PI / 2;
+          cordGlowRing.position.y = -0.095;
+          cordHandle.add(cordGlowRing);
+
+          // Expanding Energy Shockwave Ring triggered on pull release
+          cordShockwave = new THREE.Mesh(
+            new THREE.TorusGeometry(0.11, 0.012, 8, 36),
+            new THREE.MeshBasicMaterial({ color: CHAPTERS[0].hex, transparent: true, opacity: 0 })
+          );
+          cordShockwave.rotation.x = Math.PI / 2;
+          cordShockwave.position.y = -0.095;
+          cordHandle.add(cordShockwave);
+
+          /* --- 5. FLOATING AMBIENT DATA PARTICLES --- */
+          const pCount = 90;
+          const pGeo = new THREE.BufferGeometry();
+          const pPos = new Float32Array(pCount * 3);
+          for (let i = 0; i < pCount; i++) {
+            pPos[i * 3] = (Math.random() - 0.5) * 10;
+            pPos[i * 3 + 1] = 0.4 + Math.random() * 4.2;
+            pPos[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1;
+          }
+          pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+          const pMat = new THREE.PointsMaterial({
+            color: CHAPTERS[0].hex,
+            size: 0.032,
+            transparent: true,
+            opacity: 0.55
+          });
+          ambientParticles = new THREE.Points(pGeo, pMat);
+          scene.add(ambientParticles);
+
+          updateCameraLayout();
+          sceneReady = true;
+        } catch (err) {
+          console.error('Three.js initialization error:', err);
+        }
+      }
+
+      function updateCameraLayout() {
+        if (!camera || !renderer) return;
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+
+      /* =========================================================================
+       * 5. CHAPTER TRANSITION & PULL-CORD TRIGGER SYSTEM
+       * ========================================================================= */
+      function applyChapterUI(index) {
+        currentChapter = (index + CHAPTERS.length) % CHAPTERS.length;
+        const ch = CHAPTERS[currentChapter];
+
+        // Update CSS theme variables
+        document.documentElement.style.setProperty('--accent', ch.css);
+        document.documentElement.style.setProperty('--accent-rgb', ch.rgb);
+
+        // Update 3D target lighting color
+        if (targetAccentColor) targetAccentColor.setHex(ch.hex);
+
+        // Update Nav Pills
+        navPills.forEach((pill, i) => pill.classList.toggle('active', i === currentChapter));
+
+        // Update Panels with smooth fade
+        panels.forEach((panel, i) => {
+          if (i === currentChapter) {
+            panel.classList.add('active');
+            requestAnimationFrame(() => panel.classList.add('visible'));
+          } else {
+            panel.classList.remove('visible');
+            panel.classList.remove('active');
+          }
+        });
+
+        // Animate skill bars when entering Skills chapter
+        if (currentChapter === 2) {
+          setTimeout(() => {
+            document.querySelectorAll('.skill-fill').forEach((bar) => {
+              bar.style.width = bar.dataset.level;
+            });
+          }, 120);
+        } else {
+          document.querySelectorAll('.skill-fill').forEach((bar) => {
+            bar.style.width = '0%';
+          });
+        }
+
+        // Update Bottom Progress
+        chapterCounter.textContent = `0${currentChapter + 1} / 0${CHAPTERS.length}`;
+        chapterNameLabel.textContent = ch.name;
+        progressFill.style.width = `${((currentChapter + 1) / CHAPTERS.length) * 100}%`;
+
+        // Brief holographic flash
+        warpFlash.classList.add('active');
+        setTimeout(() => warpFlash.classList.remove('active'), 240);
+      }
+
+      /**
+       * Triggers the 3D developer to reach up, grab the quantum cord, pull it down,
+       * and advance to the requested chapter.
+       */
+      function triggerAnimatedPull(targetIdx) {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        pendingChapter = targetIdx;
+        autoPullPhase = 0.001;
+        playPullSound('grab');
+      }
+
+      /* =========================================================================
+       * 6. MAIN 60FPS ANIMATION + 2-BONE IK + PHYSICS LOOP
+       * ========================================================================= */
+      let clockTime = 0;
+      const shoulderL = new THREE.Vector3();
+      const shoulderR = new THREE.Vector3();
+      const targetL = new THREE.Vector3();
+      const targetR = new THREE.Vector3();
+      const poleL = new THREE.Vector3(-0.65, -0.5, 0.55);
+      const poleR = new THREE.Vector3(0.65, -0.5, 0.55);
+      const cordWorldPos = new THREE.Vector3();
+
+      function animateLoop() {
+        requestAnimationFrame(animateLoop);
+        if (!sceneReady) return;
+
+        clockTime += 0.016;
+
+        // 1. Handle automated pull sequence (when clicking nav, button, scrolling, or tapping cord)
+        if (autoPullPhase > 0) {
+          autoPullPhase += 0.028;
+          if (autoPullPhase < 0.35) {
+            // Reach up cleanly to handle
+            pullTarget = 0.08;
+          } else if (autoPullPhase < 0.78) {
+            // Pull cord smoothly down
+            pullTarget = 1.0;
+          } else {
+            // Release & trigger chapter switch
+            if (pendingChapter !== null) {
+              playPullSound('trigger');
+              shockwaveProgress = 0;
+              applyChapterUI(pendingChapter);
+              pendingChapter = null;
+            }
+            pullTarget = 0;
+            autoPullPhase = 0;
+            setTimeout(() => { isTransitioning = false; }, 320);
+          }
+        }
+
+        // 2. Damped Spring Physics for the 3D Pull-Cord
+        const stiffness = 0.16;
+        const damping = 0.72;
+        pullVel = (pullVel + (pullTarget - pullCurrent) * stiffness) * damping;
+        pullCurrent += pullVel;
+
+        const targetReach = (isDraggingCord || autoPullPhase > 0 || Math.abs(pullCurrent) > 0.04) ? 1 : 0;
+        reachWeight += (targetReach - reachWeight) * 0.14;
+
+        // 3. Smooth Lighting, Studio Theme & Emissive Color Transition
+        currentAccentColor.lerp(targetAccentColor, 0.07);
+        const targetBg = isLightMode ? lightBgColor : darkBgColor;
+        const targetFloor = isLightMode ? lightFloorColor : darkFloorColor;
+        scene.background.lerp(targetBg, 0.08);
+        scene.fog.color.lerp(targetBg, 0.08);
+        floorMat.color.lerp(targetFloor, 0.08);
+        floorMat.metalness += ((isLightMode ? 0.18 : 0.65) - floorMat.metalness) * 0.08;
+        floorMat.roughness += ((isLightMode ? 0.55 : 0.28) - floorMat.roughness) * 0.08;
+        ambientLight.intensity += ((isLightMode ? 1.15 : 0.55) - ambientLight.intensity) * 0.08;
+        keyLight.intensity += ((isLightMode ? 1.35 : 0.95) - keyLight.intensity) * 0.08;
+
+        rimLight.color.copy(currentAccentColor);
+        accentLight.color.copy(currentAccentColor);
+        screenLight.color.copy(currentAccentColor);
+        holoRingMesh.material.color.copy(currentAccentColor);
+        ambientParticles.material.color.copy(currentAccentColor);
+        scene.userData.accentEmissive.color.copy(currentAccentColor);
+        scene.userData.accentEmissive.emissive.copy(currentAccentColor);
+        scene.userData.visorMat.color.copy(currentAccentColor);
+        scene.userData.visorMat.emissive.copy(currentAccentColor);
+
+        // 4. Update Monitors & PC Fan
+        updateMonitors(clockTime, CHAPTERS[currentChapter].css);
+        if (pcFanMesh) pcFanMesh.rotation.z += 0.08;
+        ambientParticles.rotation.y = clockTime * 0.025;
+
+        // 5. Update 3D Quantum Pull-Cord Position & Shockwave
+        const idleHandleY = 1.56;
+        const pullDrop = Math.max(0, pullCurrent) * 0.56;
+        const floatY = Math.sin(clockTime * 2.4) * 0.015 * (1 - reachWeight);
+        cordHandle.position.y = idleHandleY - pullDrop + floatY;
+        cordCableMesh.position.y = cordHandle.position.y + 2.3;
+        cordGlowRing.rotation.z -= 0.03 + Math.abs(pullVel) * 0.35;
+
+        if (shockwaveProgress < 1) {
+          shockwaveProgress = Math.min(1, shockwaveProgress + 0.036);
+          const sc = 1 + shockwaveProgress * 5.2;
+          cordShockwave.scale.set(sc, sc, 1);
+          cordShockwave.material.color.copy(currentAccentColor);
+          cordShockwave.material.opacity = (1 - shockwaveProgress) * 0.85;
+        } else {
+          cordShockwave.material.opacity = 0;
+        }
+
+        // 6. Full-Body Developer Posture & Head Tracking
+        const pullAmt = Math.max(0, pullCurrent) * reachWeight;
+        const breath = Math.sin(clockTime * 2.0) * 0.008;
+
+        // Torso leans slightly forward into code when typing; turns right & leans back with realistic weight when pulling
+        torsoPivot.position.y = 0.1 + breath - pullAmt * 0.025;
+        torsoPivot.rotation.x = (-0.11 + breath) * (1 - reachWeight) + (0.04 + pullAmt * 0.14) * reachWeight;
+        torsoPivot.rotation.y = (Math.sin(clockTime * 0.55) * 0.06) * (1 - reachWeight) + (-0.34 - pullAmt * 0.08) * reachWeight;
+        torsoPivot.rotation.z = (-0.06 * pullAmt) * reachWeight;
+
+        // Visor Head scans dual monitors while coding; tracks the glowing cord handle during pull!
+        const scanYaw = Math.sin(clockTime * 0.65) * 0.24;
+        const scanPitch = -0.06 + Math.sin(clockTime * 1.2) * 0.03;
+        headGroup.rotation.y = scanYaw * (1 - reachWeight) + (-0.42) * reachWeight;
+        headGroup.rotation.x = scanPitch * (1 - reachWeight) + (0.34 - pullAmt * 0.44) * reachWeight;
+
+        // 7. Compute Exact Shoulder Positions in stationGroup space for 2-Bone IK
+        stationGroup.updateMatrixWorld(true);
+        const leftShoulderLocal = new THREE.Vector3(-0.21, 0.42, 0);
+        const rightShoulderLocal = new THREE.Vector3(0.21, 0.42, 0);
+        torsoPivot.localToWorld(leftShoulderLocal);
+        torsoPivot.localToWorld(rightShoulderLocal);
+        stationGroup.worldToLocal(shoulderL.copy(leftShoulderLocal));
+        stationGroup.worldToLocal(shoulderR.copy(rightShoulderLocal));
+
+        // Left Hand Target: actively typing on mechanical keyboard (stays grounded & balanced during pull)
+        const tapL = Math.sin(clockTime * 9.5) * 0.018;
+        targetL.set(
+          -0.14 + Math.sin(clockTime * 2.2) * 0.035,
+          0.835 + Math.max(0, tapL) * (1 - reachWeight),
+          -0.08 + Math.cos(clockTime * 3.1) * 0.025
+        );
+
+        // Right Hand Target: smoothly blends between Keyboard/Mouse AND EXACT 3D Cord Handle Grip!
+        const tapR = Math.cos(clockTime * 10.2) * 0.018;
+        const typeTargetX = 0.14 + Math.sin(clockTime * 0.8) * 0.08;
+        const typeTargetY = 0.835 + Math.max(0, tapR);
+        const typeTargetZ = -0.08 + Math.sin(clockTime * 2.6) * 0.02;
+
+        // Exact cord grip coordinates in stationGroup space
+        const gripX = cordGroup.position.x - 0.02;
+        const gripY = cordHandle.position.y;
+        const gripZ = cordGroup.position.z + 0.02;
+
+        targetR.set(
+          THREE.MathUtils.lerp(typeTargetX, gripX, reachWeight),
+          THREE.MathUtils.lerp(typeTargetY, gripY, reachWeight),
+          THREE.MathUtils.lerp(typeTargetZ, gripZ, reachWeight)
+        );
+
+        // Solve 2-Bone IK for both arms
+        solveTwoBoneIK(leftArmRig, shoulderL, targetL, poleL);
+        solveTwoBoneIK(rightArmRig, shoulderR, targetR, poleR);
+
+        // 8. Responsive Camera Framing + Smooth Showcase Orbit Mode
+        const targetShowcase = isShowcase ? 1 : 0;
+        showcaseBlend += (targetShowcase - showcaseBlend) * 0.08;
+        orbitYaw += (targetOrbitYaw - orbitYaw) * 0.1;
+        orbitPitch += (targetOrbitPitch - orbitPitch) * 0.1;
+
+        const isMobile = window.innerWidth <= 960;
+
+        // Default Hero Framing: full character visible on right (desktop) or upper center (mobile)
+        const heroCamX = (isMobile ? 1.35 : 0.25) + mouseX * 0.28;
+        const heroCamY = (isMobile ? 1.85 : 1.72) + mouseY * 0.16 - pullAmt * 0.05;
+        const heroCamZ = (isMobile ? 4.45 : 3.95) - reachWeight * 0.12;
+
+        // Showcase 3D Orbit Framing: centered directly on the developer workstation
+        const radius = isMobile ? 3.95 : 3.35;
+        const orbitCamX = 1.35 + Math.sin(orbitYaw) * radius;
+        const orbitCamY = 1.58 + orbitPitch * 0.8;
+        const orbitCamZ = -0.2 + Math.cos(orbitYaw) * radius;
+
+        const desiredCamX = THREE.MathUtils.lerp(heroCamX, orbitCamX, showcaseBlend);
+        const desiredCamY = THREE.MathUtils.lerp(heroCamY, orbitCamY, showcaseBlend);
+        const desiredCamZ = THREE.MathUtils.lerp(heroCamZ, orbitCamZ, showcaseBlend);
+
+        camera.position.x += (desiredCamX - camera.position.x) * 0.07;
+        camera.position.y += (desiredCamY - camera.position.y) * 0.07;
+        camera.position.z += (desiredCamZ - camera.position.z) * 0.07;
+
+        camLookDesired.set(
+          THREE.MathUtils.lerp(isMobile ? 1.35 : 0.55, 1.35, showcaseBlend),
+          THREE.MathUtils.lerp(isMobile ? 0.82 : 1.05, 1.04, showcaseBlend),
+          -0.2
+        );
+        camLookCurrent.lerp(camLookDesired, 0.08);
+        camera.lookAt(camLookCurrent);
+
+        renderer.render(scene, camera);
+
+        // 9. Project 3D Cord Handle into 2D Screen Space so the interactive hotspot stays locked on it
+        cordHandle.getWorldPosition(cordWorldPos);
+        cordWorldPos.project(camera);
+        const sx = (cordWorldPos.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-cordWorldPos.y * 0.5 + 0.5) * window.innerHeight;
+        cordHotspot.style.left = `${Math.max(64, Math.min(window.innerWidth - 64, sx))}px`;
+        cordHotspot.style.top = `${Math.max(90, Math.min(window.innerHeight - 90, sy))}px`;
+      }
+
+      /* =========================================================================
+       * 7. INTERACTIVE CONTROLS (CORD DRAG, CLICK, SCROLL, KEYBOARD, ORBIT, MODAL)
+       * ========================================================================= */
+      let cordDidDrag = false;
+
+      cordHotspot.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        initAudio();
+        playPullSound('grab');
+        isDraggingCord = true;
+        cordDidDrag = false;
+        dragStartY = e.clientY;
+        cordHotspot.setPointerCapture(e.pointerId);
+        cordLabel.textContent = 'PULLING...';
+      });
+
+      cordHotspot.addEventListener('pointermove', (e) => {
+        if (!isDraggingCord) return;
+        const dy = e.clientY - dragStartY;
+        if (Math.abs(dy) > 8) cordDidDrag = true;
+        pullTarget = Math.max(0, Math.min(1.1, dy / 115));
+        if (pullTarget >= 0.72) {
+          cordLabel.textContent = 'RELEASE TO ADVANCE';
+        }
+      });
+
+      function endCordInteraction() {
+        if (!isDraggingCord) return;
+        isDraggingCord = false;
+        cordLabel.textContent = 'PULL CORD ↓';
+
+        if (!cordDidDrag) {
+          // Simple click/tap on the cord triggers a full kinetic pull!
+          triggerAnimatedPull(currentChapter + 1);
+          return;
+        }
+
+        if (pullTarget >= 0.55) {
+          playPullSound('trigger');
+          shockwaveProgress = 0;
+          applyChapterUI(currentChapter + 1);
+        }
+        pullTarget = 0;
+      }
+
+      cordHotspot.addEventListener('pointerup', endCordInteraction);
+      cordHotspot.addEventListener('pointercancel', endCordInteraction);
+      cordHotspot.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerAnimatedPull(currentChapter + 1);
+        }
+      });
+
+      // Mouse parallax & Showcase 3D Orbit
+      window.addEventListener('pointermove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseY = -((e.clientY / window.innerHeight) * 2 - 1);
+
+        if (isOrbiting && isShowcase) {
+          const dx = e.clientX - orbitLastX;
+          const dy = e.clientY - orbitLastY;
+          orbitLastX = e.clientX;
+          orbitLastY = e.clientY;
+          targetOrbitYaw -= dx * 0.008;
+          targetOrbitPitch = THREE.MathUtils.clamp(targetOrbitPitch + dy * 0.005, -0.45, 0.65);
+        }
+      });
+
+      container.addEventListener('pointerdown', (e) => {
+        if (!isShowcase) return;
+        isOrbiting = true;
+        orbitLastX = e.clientX;
+        orbitLastY = e.clientY;
+      });
+      window.addEventListener('pointerup', () => { isOrbiting = false; });
+
+      // Navigation Pills & Buttons
+      navPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const idx = Number(pill.dataset.chapter);
+          if (idx !== currentChapter) triggerAnimatedPull(idx);
+        });
+      });
+
+      document.getElementById('brandHome').addEventListener('click', () => {
+        if (currentChapter !== 0) triggerAnimatedPull(0);
+      });
+
+      document.querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.jump);
+          if (idx !== currentChapter) triggerAnimatedPull(idx);
+        });
+      });
+
+      // Dark / Bright Studio Theme Toggle
+      themeBtn.addEventListener('click', () => {
+        isLightMode = !isLightMode;
+        document.body.classList.toggle('light-mode', isLightMode);
+        themeBtn.classList.toggle('active', isLightMode);
+        themeLabel.textContent = isLightMode ? '☾ Dark' : '☀ Bright';
+        if (gridDark && gridLight) {
+          gridDark.visible = !isLightMode;
+          gridLight.visible = isLightMode;
+        }
+        showToast(isLightMode ? 'Switched to Bright Studio Mode' : 'Switched to Dark Studio Mode');
+      });
+
+      // Showcase 3D Orbit Toggle
+      showcaseBtn.addEventListener('click', () => {
+        isShowcase = !isShowcase;
+        document.body.classList.toggle('showcase-mode', isShowcase);
+        showcaseBtn.classList.toggle('active', isShowcase);
+        showcaseLabel.textContent = isShowcase ? 'Exit 3D Orbit' : '3D Orbit';
+        if (isShowcase) {
+          showToast('Drag anywhere to orbit 360° around the 3D workstation');
+        } else {
+          targetOrbitYaw = 0;
+          targetOrbitPitch = 0;
+        }
+      });
+
+      // Sound Toggle
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundLabel.textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+        soundBtn.classList.toggle('active', !soundEnabled);
+      });
+
+      // Mouse Wheel & Keyboard Navigation (throttled cleanly)
+      let wheelCooldown = false;
+      window.addEventListener('wheel', (e) => {
+        if (wheelCooldown || isShowcase || document.getElementById('projectModal').classList.contains('open')) return;
+        if (Math.abs(e.deltaY) < 28) return;
+        wheelCooldown = true;
+        triggerAnimatedPull(e.deltaY > 0 ? currentChapter + 1 : currentChapter - 1);
+        setTimeout(() => { wheelCooldown = false; }, 900);
+      }, { passive: true });
+
+      window.addEventListener('keydown', (e) => {
+        const modal = document.getElementById('projectModal');
+        if (e.key === 'Escape' && modal.classList.contains('open')) {
+          closeModal();
+          return;
+        }
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          triggerAnimatedPull(currentChapter + 1);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          triggerAnimatedPull(currentChapter - 1);
+        }
+      });
+
+      // Project Detail Modal
+      const projectModal = document.getElementById('projectModal');
+      function openModal(idx) {
+        const p = PROJECTS[idx];
+        if (!p) return;
+        document.getElementById('modalTag').textContent = p.tag;
+        document.getElementById('modalTitle').textContent = p.title;
+        document.getElementById('modalDesc').textContent = p.desc;
+
+        document.getElementById('modalHighlights').innerHTML = (p.highlights || [])
+          .map((item) => `
+            <li class="flex items-start gap-2">
+              <span style="color: var(--accent);" class="mt-0.5 shrink-0">▸</span>
+              <span>${item}</span>
+            </li>
+          `)
+          .join('');
+
+        document.getElementById('modalMetrics').innerHTML = p.metrics
+          .map((m) => `
+            <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
+              <div class="text-lg font-bold text-white" style="font-family: var(--font-display);">${m.val}</div>
+              <div class="text-[10px] font-mono uppercase text-slate-400 mt-0.5">${m.lbl}</div>
+            </div>
+          `)
+          .join('');
+
+        document.getElementById('modalStack').innerHTML = p.stack
+          .map((s) => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/5 border border-white/10 text-slate-200">${s}</span>`)
+          .join('');
+
+        projectModal.classList.add('open');
+        projectModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal() {
+        projectModal.classList.remove('open');
+        projectModal.setAttribute('aria-hidden', 'true');
+      }
+
+      document.querySelectorAll('.project-item').forEach((card) => {
+        card.addEventListener('click', () => openModal(Number(card.dataset.project)));
+      });
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('modalDoneBtn').addEventListener('click', closeModal);
+      projectModal.addEventListener('click', (e) => {
+        if (e.target === projectModal) closeModal();
+      });
+
+      // Safe Clipboard Copy for Email
+      document.getElementById('copyEmailBtn').addEventListener('click', () => {
+        const tempInput = document.createElement('input');
+        tempInput.value = 'rohitchauhan9880@gmail.com';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('Email copied to clipboard: rohitchauhan9880@gmail.com');
+      });
+
+      window.addEventListener('resize', updateCameraLayout);
+
+      /* =========================================================================
+       * 8. BOOTSTRAP ON WINDOW LOAD
+       * ========================================================================= */
+      window.onload = function () {
+        initThreeScene();
+        animateLoop();
+      };
+    })();
+  </script>
+</body>
+</html>
