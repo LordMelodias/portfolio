@@ -654,12 +654,6 @@
       <button id="themeBtn" class="icon-btn" title="Switch between Dark and Bright studio mode">
         <span id="themeLabel">☀ Bright</span>
       </button>
-      <button id="showcaseBtn" class="icon-btn" title="Toggle Full 3D Character Orbit Mode">
-        <span id="showcaseLabel">3D Orbit</span>
-      </button>
-      <button id="soundBtn" class="icon-btn" title="Toggle Futuristic Sound FX">
-        <span id="soundLabel">SFX: ON</span>
-      </button>
     </div>
   </header>
 
@@ -954,12 +948,6 @@
       </div>
       <span id="chapterNameLabel" class="uppercase hidden sm:inline">INTRO</span>
     </div>
-
-    <div class="hint-pill">
-      <span>Drag or click the 3D cord</span>
-      <span class="text-slate-500">·</span>
-      <span>Scroll / ↑↓ keys</span>
-    </div>
   </footer>
 
   <!-- Project Detail Modal -->
@@ -1084,10 +1072,6 @@
       const progressFill = document.getElementById('progressFill');
       const themeBtn = document.getElementById('themeBtn');
       const themeLabel = document.getElementById('themeLabel');
-      const showcaseBtn = document.getElementById('showcaseBtn');
-      const showcaseLabel = document.getElementById('showcaseLabel');
-      const soundBtn = document.getElementById('soundBtn');
-      const soundLabel = document.getElementById('soundLabel');
       const toastEl = document.getElementById('toast');
 
       let currentChapter = 0;
@@ -2179,27 +2163,6 @@
           gridLight.visible = isLightMode;
         }
         showToast(isLightMode ? 'Switched to Bright Studio Mode' : 'Switched to Dark Studio Mode');
-      });
-
-      // Showcase 3D Orbit Toggle
-      showcaseBtn.addEventListener('click', () => {
-        isShowcase = !isShowcase;
-        document.body.classList.toggle('showcase-mode', isShowcase);
-        showcaseBtn.classList.toggle('active', isShowcase);
-        showcaseLabel.textContent = isShowcase ? 'Exit 3D Orbit' : '3D Orbit';
-        if (isShowcase) {
-          showToast('Drag anywhere to orbit 360° around the 3D workstation');
-        } else {
-          targetOrbitYaw = 0;
-          targetOrbitPitch = 0;
-        }
-      });
-
-      // Sound Toggle
-      soundBtn.addEventListener('click', () => {
-        soundEnabled = !soundEnabled;
-        soundLabel.textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
-        soundBtn.classList.toggle('active', !soundEnabled);
       });
 
       // Mouse Wheel & Keyboard Navigation (throttled cleanly)
